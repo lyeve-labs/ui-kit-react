@@ -17,6 +17,8 @@ import { FIELD_WRAP } from '../internal/field.js';
 import { FieldLabel } from '../internal/FieldLabel.js';
 import { FieldMessage } from '../internal/FieldMessage.js';
 
+const MARK = 'origin-center transition-[opacity,transform]';
+
 export interface CheckboxProps {
   /** Whether the box is ticked. With `onChange` it is controlled, and without it this is the starting state. */
   checked?: boolean;
@@ -81,6 +83,12 @@ export function Checkbox({
 
   // A part-checked box is on, not a third color.
   const on = checked || indeterminate;
+  // The scale is a transform, because Tailwind's scale-* sets the separate
+  // scale property, which a transition on transform never moves.
+  const marks = [
+    { d: CHOICE_MARK.check, shown: on && !indeterminate },
+    { d: CHOICE_MARK.mixed, shown: indeterminate },
+  ];
 
   // A card fills its column. An inline option must not, or a stray click far
   // from the box would toggle it.
@@ -113,17 +121,21 @@ export function Checkbox({
 
   const mark = (
     <span className={`${choiceBox(size, checked, indeterminate)} mt-0.5`}>
-      {on && (
-        <svg width="10" height="8" viewBox="0 0 10 8" fill="none" aria-hidden="true">
+      {/* Both marks stay mounted and cross over in place, so a box that
+          turns from mixed to checked moves one mark out and the other in. */}
+      <svg width="10" height="8" viewBox="0 0 10 8" fill="none" aria-hidden="true">
+        {marks.map((m) => (
           <path
-            d={indeterminate ? CHOICE_MARK.mixed : CHOICE_MARK.check}
+            key={m.d}
+            d={m.d}
+            className={`${MARK} ${m.shown ? 'opacity-100 transform-none' : 'opacity-0 transform-[scale(0.5)]'}`}
             stroke="currentColor"
             strokeWidth="1.5"
             strokeLinecap="round"
             strokeLinejoin="round"
           />
-        </svg>
-      )}
+        ))}
+      </svg>
     </span>
   );
 

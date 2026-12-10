@@ -44,7 +44,10 @@ const BOOLEAN_ATTRIBUTES = new Set([
   'selected',
 ]);
 
-/** The attributes that hold an id or a list of them, plus the name an accordion builds from one. */
+/**
+ * The attributes that hold an id or a list of them, plus the name an accordion
+ * builds from one and the region id a form message carries for hydration.
+ */
 const ID_ATTRIBUTES = new Set([
   'id',
   'for',
@@ -52,6 +55,7 @@ const ID_ATTRIBUTES = new Set([
   'aria-labelledby',
   'aria-controls',
   'name',
+  'data-fill',
 ]);
 
 const VOID_ELEMENTS = new Set([

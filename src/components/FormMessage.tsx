@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
 import { ToneGlyph } from '../internal/ToneGlyph.js';
 
 /** The two outcomes a submit has. Anything else is a hint, not a result. */
@@ -21,16 +21,26 @@ const tones: Record<Tone, string> = {
  * no role, because Orca speaks nothing inserted into a status bar.
  */
 export function FormMessage({ tone = 'danger', className = '', children }: FormMessageProps) {
+  // The kit's client finds a region the server drew by this attribute and
+  // keeps its text as the page hydrates.
+  const region = useId();
+  // The region is the row the page lays out, so the kit opens and closes it
+  // on its height through the grid and the min-h-0 track inside it.
   return (
     <div
-      className={`flex items-start gap-2 text-sm ${tones[tone]} ${className}`}
+      className={`grid text-sm ${tones[tone]} ${className}`}
+      data-fill={region}
       role={tone === 'danger' ? 'alert' : undefined}
       aria-live={tone === 'danger' ? 'assertive' : 'polite'}
       aria-atomic={tone === 'danger' ? undefined : 'true'}
     >
-      {/* Color alone would be the only thing telling a failure from a confirmation. */}
-      <ToneGlyph tone={tone} />
-      <p className="min-w-0 flex-1">{children}</p>
+      <div className="min-h-0">
+        <div className="flex items-start gap-2">
+          {/* Color alone would be the only thing telling a failure from a confirmation. */}
+          <ToneGlyph tone={tone} />
+          <p className="min-w-0 flex-1">{children}</p>
+        </div>
+      </div>
     </div>
   );
 }
