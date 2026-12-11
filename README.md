@@ -27,7 +27,10 @@ export function Hero() {
 
 Every component renders on the server and needs no script. None uses state,
 an effect or context, so each one works as a React Server Component with no
-`"use client"`. The ids a component generates come from `useId`. A page put
+`"use client"`. The one exception is a Button with `loading` set: it refuses
+the press with a listener it attaches in the browser, so render a loading
+Button from a client component. The ids a component generates come from
+`useId`. A page put
 together from several server renders gives each render its own
 `identifierPrefix`, or two accordions on it share a name.
 
