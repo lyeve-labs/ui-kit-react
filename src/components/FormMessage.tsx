@@ -21,8 +21,8 @@ const tones: Record<Tone, string> = {
  * no role, because Orca speaks nothing inserted into a status bar.
  */
 export function FormMessage({ tone = 'danger', className = '', children }: FormMessageProps) {
-  // The kit's client finds a region the server drew by this attribute and
-  // keeps its text as the page hydrates.
+  // Nothing reads this attribute here, and the text is never deferred. It is
+  // drawn so the markup matches the kit's.
   const region = useId();
   // The region is the row the page lays out, so the kit opens and closes it
   // on its height through the grid and the min-h-0 track inside it.

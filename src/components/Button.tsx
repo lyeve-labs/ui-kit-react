@@ -1,4 +1,4 @@
-import type { ComponentPropsWithRef, MouseEvent, ReactNode } from 'react';
+import type { ComponentPropsWithRef, MouseEvent, ReactNode, Ref } from 'react';
 import { safeHref } from '../internal/href.js';
 import { Spinner } from '../internal/Spinner.js';
 import { TOUCH_GROW } from '../internal/touch.js';
@@ -71,6 +71,7 @@ export function Button({
   className = '',
   onClick,
   children,
+  ref,
   ...rest
 }: ButtonProps) {
   // A loading button stays enabled and is marked aria-disabled, so it draws
@@ -86,15 +87,26 @@ export function Button({
 
   // Loading is not disabled. A browser moves focus off a control that turns
   // disabled or loses its href, so a loading control keeps both and refuses
-  // the click instead.
+  // the click instead. The guard listens on the element, as the kit's does:
+  // React delegates onClick to the root, so an ancestor that stopped the
+  // click on its way up kept a delegated guard from running and the form
+  // submitted again. A ref callback attaches it rather than an effect, which
+  // a server component cannot run.
   const inert = disabled || loading;
-  const guard = (e: MouseEvent<HTMLElement>) => {
-    if (inert) {
-      e.preventDefault();
-      return;
-    }
-    onClick?.(e);
-  };
+  const guard = loading
+    ? (node: HTMLElement | null) => {
+        if (!node) return;
+        const refuse = (e: Event) => e.preventDefault();
+        node.addEventListener('click', refuse);
+        const forwarded = assign(ref, node);
+        return () => {
+          node.removeEventListener('click', refuse);
+          if (typeof forwarded === 'function') forwarded();
+          else assign(ref, null);
+        };
+      }
+    : ref;
+  const press = inert ? undefined : onClick;
 
   // The spinner draws over the label, which keeps its box and fades, so a
   // button that starts loading keeps its width and height.
@@ -123,7 +135,8 @@ export function Button({
         aria-disabled={inert ? 'true' : undefined}
         aria-busy={loading ? 'true' : undefined}
         tabIndex={disabled ? -1 : undefined}
-        onClick={guard}
+        onClick={press}
+        ref={guard as Ref<HTMLAnchorElement>}
         {...rest}
       >
         {content}
@@ -136,11 +149,18 @@ export function Button({
       disabled={disabled}
       aria-disabled={loading ? 'true' : undefined}
       aria-busy={loading ? 'true' : undefined}
-      onClick={guard}
+      onClick={press}
+      ref={guard as Ref<HTMLButtonElement>}
       className={cls}
       {...rest}
     >
       {content}
     </button>
   );
+}
+
+/** Hands the element to the consumer's ref, returning a callback ref's cleanup. */
+function assign<T>(ref: Ref<T> | undefined, value: T | null) {
+  if (typeof ref === 'function') return ref(value);
+  if (ref) ref.current = value;
 }
