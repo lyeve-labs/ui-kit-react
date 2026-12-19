@@ -5,10 +5,23 @@ the Svelte 5 component library behind LyEve. Each component renders the same
 markup and classes as its Svelte original, so the kit's compiled stylesheet,
 `site.css`, styles a React page the way it styles a Svelte one.
 
-Nothing is published yet. The components are the ones a page for visitors
-draws with: SectionHeading, Button, Card, Badge, Accordion, AccordionItem,
-Field, Label, Input, Textarea, Checkbox, FormMessage, Section, Columns,
-Prose, Image, Quote, NavBar, Footer and Gallery.
+It ports the twenty components a page for visitors draws with:
+
+- Layout: Section, Columns, Prose, NavBar and Footer
+- Content: SectionHeading, Card, Badge, Image, Quote, Gallery, Accordion and
+  AccordionItem
+- Forms: Field, Label, Input, Textarea, Checkbox, FormMessage and Button
+
+## Install
+
+The package is not on npm yet, so build it from source. You need Node 24 or
+newer and pnpm 11.
+
+1. Clone this repository and run `pnpm install` in it.
+2. Run `pnpm build`. It writes `dist/index.js`, `dist/index.d.ts` and
+   `dist/site.css`, and ends with publint's `All good!`.
+3. Run `pnpm pack`. It writes `lyeve-labs-ui-kit-react-0.1.0.tgz`.
+4. In your app, run `pnpm add <path-to>/lyeve-labs-ui-kit-react-0.1.0.tgz`.
 
 ## Use
 
@@ -29,10 +42,11 @@ Every component renders on the server and needs no script. None uses state,
 an effect or context, so each one works as a React Server Component with no
 `"use client"`. The one exception is a Button with `loading` set: it refuses
 the press with a listener it attaches in the browser, so render a loading
-Button from a client component. The ids a component generates come from
-`useId`. A page put
-together from several server renders gives each render its own
-`identifierPrefix`, or two accordions on it share a name.
+Button from a client component. A handler such as `onClick` or `onChange`
+is a function, so pass it from a client component too. The ids a component
+generates come from `useId`. A page put together from several server
+renders gives each render its own `identifierPrefix`, or two accordions on it
+share a name.
 
 React 19 is a peer dependency. The package has no runtime dependencies.
 
@@ -74,9 +88,16 @@ with none of it around:
 ## Tests
 
 A parity test renders a corpus of cases through each Svelte original from
-the published kit and through its port, and compares the two after one
-normalization: comments and whitespace-only text are dropped, attributes and
-class tokens are sorted, and generated ids are renamed by first appearance.
+the published kit and through its port. It compares the two HTML strings
+after a normalization that forgives only what a browser and a reader cannot
+tell apart:
+
+- comments and whitespace-only text are dropped
+- attributes, class tokens and style declarations are sorted
+- a boolean attribute takes one spelling
+- generated ids are renamed by first appearance
+
+Run the checks, the tests and the build:
 
 ```sh
 pnpm check && pnpm test && pnpm build
@@ -85,7 +106,8 @@ pnpm check && pnpm test && pnpm build
 ## Branches
 
 `main` holds tagged releases, and `dev` is where work lands. Branch from
-`dev` and open pull requests against `dev`.
+`dev` and open pull requests against `dev`. Both branches take merge commits
+only.
 
 ## License
 
